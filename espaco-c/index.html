@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<title>Barbearia Espaço C</title>
+<meta name="description" content="Proposta de site, ainda não oficial."><meta property="og:title" content="Barbearia Espaço C"><meta property="og:description" content="Proposta de site, ainda não oficial.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<!-- Design adapted from "087 Bauhaus" in 100 CSS Designs, https://github.com/mmrahmanbappi/100-css-designs
+MIT License
+
+Copyright (c) 2026 mmrahmanbappi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<style>
+/* Shared parts of every site: list, booking, hours, notification. Each site sets the variables. */
+*{box-sizing:border-box;margin:0;min-width:0}
+:root{--r:0px;--bw:1px;--pad:max(5vw,18px)}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--bd);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+img,svg{max-width:100%;display:block}a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.in{max-width:1140px;margin-inline:auto}
+.prop{background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 14px}
+.nav{display:flex;align-items:center;gap:22px;padding:12px var(--pad);font-weight:600}
+.nav b{font:var(--navf,700 20px var(--hd));margin-right:auto}
+.nav a{text-decoration:none;padding:10px 0}.nav a:hover{text-decoration:underline}
+.nav button{font:700 15px var(--bd);min-width:48px;height:44px;background:none;color:inherit;border:2px solid currentColor;border-radius:var(--r);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:13px 26px;background:var(--acc);color:var(--on);border:var(--bb,0);border-radius:var(--r);font:700 17px var(--bd);text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.sec{padding:clamp(48px,8vw,96px) var(--pad)}
+.sec h2{font:var(--h2w,400) clamp(32px,5.4vw,52px)/1.05 var(--hd);margin-bottom:10px;text-wrap:balance}
+.sub{color:var(--mut);max-width:58ch;margin-bottom:28px}
+.list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+.list li{display:flex;gap:14px;align-items:baseline;justify-content:space-between;padding:16px 0;border-bottom:var(--bw) solid var(--line);font-size:20px}
+.list b{font:var(--h2w,400) 1.15em/1.2 var(--hd)}.list small{display:block;color:var(--mut);font-size:15px;line-height:1.45}
+.pr{flex:none;font-size:15px;color:var(--mut);border:1px dashed currentColor;border-radius:var(--r);padding:2px 10px;white-space:nowrap}
+.cards .list,.list.cards{gap:18px}.list.cards li{background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r);padding:22px;align-items:flex-start}
+.bk{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);align-items:start}
+fieldset{border:0;padding:0;margin:0 0 22px}legend,.lb{font-weight:700;padding:0;margin-bottom:9px;display:block}
+.chips{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;margin:-3px;scrollbar-width:thin}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chips button{flex:none;scroll-snap-align:start;min-height:48px;padding:8px 16px;font:600 16px/1.2 var(--bd);background:var(--card);color:var(--cink,var(--ink));border:max(1px,var(--bw)) solid var(--line);border-radius:var(--r);cursor:pointer}
+.chips button small{display:block;font-weight:400;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.fld{display:block;width:100%;height:52px;font:16px var(--bd);padding:0 14px;background:var(--card);color:var(--cink,var(--ink));border:max(1px,var(--bw)) solid var(--line);border-radius:var(--r);margin-bottom:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pr.ok{border:0;color:inherit;font-weight:700}[hidden]{display:none!important}.bk.one{grid-template-columns:minmax(0,680px)}
+#go{width:100%}#err{font-weight:700;min-height:1.6em;margin-top:8px}
+/* the owner's phone */
+.ph{background:linear-gradient(160deg,#243b55,#141e30 70%);color:#fff;border-radius:38px;border:9px solid #0b0b0d;padding:26px 14px 18px;font:15px/1.4 system-ui,sans-serif;max-width:380px;width:100%;margin-inline:auto;box-shadow:0 20px 44px #0005;min-height:480px;display:flex;flex-direction:column;gap:12px}
+.ph time{font-size:52px;font-weight:300;line-height:1;text-align:center}.ph .d{text-align:center;font-size:15px;opacity:.9;margin-bottom:10px}
+.nt{background:#ffffffe8;color:#111;border-radius:18px;padding:12px 14px}.nt b{display:block}.nt i{font-style:normal;font-size:13px;color:#555;display:flex;justify-content:space-between;margin-bottom:2px}
+.new .nt{animation:drop .5s cubic-bezier(.2,1.3,.4,1)}@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.wa{background:#d9fdd3;color:#111;border-radius:14px 14px 3px 14px;padding:12px 14px;white-space:pre-line;margin-top:auto}
+.ph .wb{background:#1fa855;color:#fff;border-radius:99px;min-height:50px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;text-align:center;padding:6px 16px}
+.cap{font-size:14px;color:var(--mut);text-align:center;margin:14px auto 0;max-width:42ch}
+.vis{background:var(--alt);color:var(--altink)}.vis .sub{color:inherit;opacity:.85}
+.vis .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,6vw,80px)}
+.hr{width:100%;border-collapse:collapse}.hr td{padding:10px 0;border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent)}.hr td:last-child{text-align:right;font-variant-numeric:tabular-nums}.hr td:only-child{text-align:left}.hr .now{font-weight:800}
+.adr{font:var(--h2w,400) clamp(22px,3vw,30px)/1.25 var(--hd);margin-bottom:16px}
+.vis .btn{margin:4px 10px 18px 0}.vis p{margin-bottom:12px}
+.todo{background:#fff6cf;color:#2a2410;font:16px/1.55 system-ui,sans-serif;padding:36px var(--pad)}.todo h2{font:700 24px/1.2 system-ui,sans-serif;margin-bottom:10px}.todo ul{padding-left:20px;columns:2;column-gap:50px}.todo li{margin-bottom:6px;break-inside:avoid}
+footer{padding:26px var(--pad);font-size:14px}footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:none;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.bar a{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r);font:700 17px var(--bd);text-decoration:none;background:var(--acc);color:var(--on)}
+.bar .w{background:#1fa855;color:#fff}.bar .cl{flex:0 0 56px;background:none;color:var(--ink);border:2px solid currentColor}.bar svg{flex:none;width:22px;height:22px;fill:currentColor}
+@media(max-width:760px){.bar{display:flex}.nav a{display:none}.list,.bk,.vis .g{grid-template-columns:minmax(0,1fr)}.todo ul{columns:1}.list li{font-size:19px}}
+@media(min-width:761px){body{padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:root{color-scheme:light;--bg:#f4efe2;--ink:#111;--card:#fff;--line:#111;--mut:#4c483f;--acc:#d92b20;--on:#fff;--hd:Outfit,system-ui,sans-serif;--bd:Outfit,system-ui,sans-serif;--h2w:800;--bw:3px;--alt:#1b4fa8;--altink:#fff}
+.nav{border-bottom:3px solid}
+.po{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,clamp(150px,25vh,230px));border-bottom:3px solid}
+.po>*{outline:1.500px solid #111;overflow:hidden;position:relative}.po svg{width:100%;height:100%}
+.pc{grid-column:1/3;grid-row:1/4;background:#f6b90a}.pt{grid-column:3/5;background:#f4efe2;padding:20px 24px;display:flex;align-items:flex-end}.pt h1{font:800 clamp(40px,6vw,92px)/.9 var(--hd)}
+.pp{grid-column:3/5;background:#f4efe2;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px}.pp p{font-size:20px;line-height:1.35}
+.list li:nth-child(4n+1){--c:#d92b20}.list li:nth-child(4n+2){--c:#1b4fa8}.list li:nth-child(4n+3){--c:#f6b90a}.list li:nth-child(4n){--c:#111}
+.list{gap:20px}.list li{border:3px solid;border-left:26px solid var(--c);background:#fff;padding:20px}
+.book{background:#f6b90a}.book .sub,.book .cap{color:#33290a}
+@media(max-width:760px){.po{grid-auto-rows:minmax(0,auto)}.pc{grid-column:1/-1;grid-row:auto;height:46svh;min-height:300px}.pt,.pp{grid-column:1/-1}.sq{height:34vw}.sq{grid-column:span 2}.pt h1{font-size:clamp(48px,15vw,72px)}}
+</style></head><body class="k-cut">
+<div class="prop" data-en="Website proposal, not official yet">Proposta de site, ainda não oficial</div>
+<nav class="nav"><b> </b><a href="#lista" data-en="Services">Serviços</a><a href="#marcar" data-en="Book">Marcar</a><a href="#onde" data-en="Find us">Onde estamos</a><button id="lang" type="button">EN</button></nav>
+<main>
+<header class="po"><div class="pc"><svg viewBox="0 0 600 660" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Letra C gigante com uma tesoura e um pente"><rect width="600" height="660" fill="#f6b90a"/><path d="M300 0H600V330H300Z" fill="#f4efe2"/><path d="M474 174A220 220 0 1 0 474 486" fill="none" stroke="#d92b20" stroke-width="118"/><path d="M300 110A220 220 0 0 0 300 550" fill="none" stroke="#111" stroke-width="0"/><g transform="translate(318 330)"><path d="M0-14L236-64L240-46L0 14Z" fill="#1b4fa8"/><path d="M0 14L236 64L240 46L0-14Z" fill="#111"/><circle r="15" fill="#f4efe2"/><path d="M-8-6L-60-34M-8 6L-60 34" stroke="#111" stroke-width="13"/><circle cx="-86" cy="-46" r="28" fill="none" stroke="#1b4fa8" stroke-width="14"/><circle cx="-86" cy="46" r="28" fill="none" stroke="#111" stroke-width="14"/></g></svg></div>
+<div class="pt"><h1>Espaço C</h1></div>
+<div class="sq" style="background:#1b4fa8"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M34 40H166V74H34Z" fill="#f4efe2"/><path d="M34 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M46.4 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M58.8 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M71.2 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M83.6 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M96 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M108.4 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M120.8 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M133.2 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M145.60000000000002 74h7.500V164h-7.500Z" fill="#f4efe2"/><path d="M158 74h7.500V164h-7.500Z" fill="#f4efe2"/></svg></div><div class="sq" style="background:#111"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M70 0h60v200H70z" fill="#f4efe2"/><path d="M70 20L130 -40V-20L70 40Z" fill="#d92b20"/><path d="M70 50L130 -10V2L70 62Z" fill="#1b4fa8"/><path d="M70 80L130 20V40L70 100Z" fill="#d92b20"/><path d="M70 110L130 50V62L70 122Z" fill="#1b4fa8"/><path d="M70 140L130 80V100L70 160Z" fill="#d92b20"/><path d="M70 170L130 110V122L70 182Z" fill="#1b4fa8"/><path d="M70 200L130 140V160L70 220Z" fill="#d92b20"/><path d="M70 230L130 170V182L70 242Z" fill="#1b4fa8"/><circle cx="30" cy="164" r="22" fill="#f6b90a"/></svg></div>
+<div class="pp"><p data-en="Men’s hairdresser at Rua de Serpa Pinto, 123, Évora.">Cabeleireiro de homens na Rua de Serpa Pinto, 123, em Évora.</p><a class="btn" href="#marcar" data-en="Book">Marcar</a></div></header>
+<section class="sec lst" id="lista"><div class="in"><h2 data-en="Services">Serviços</h2><p class="sub" data-en="Sample list. The owner confirms the services and adds the prices.">Lista de exemplo. A casa confirma os serviços e indica os preços.</p>
+<ul class="list "><li><div><b data-en="Haircut">Corte</b></div><span class="pr" data-en="price">preço</span></li><li><div><b data-en="Clipper cut">Corte com máquina</b></div><span class="pr" data-en="price">preço</span></li><li><div><b data-en="Beard trim">Barba</b></div><span class="pr" data-en="price">preço</span></li><li><div><b data-en="Haircut and beard">Corte e barba</b></div><span class="pr" data-en="price">preço</span></li></ul></div></section>
+
+<section class="sec book" id="marcar"><div class="in"><h2 data-en="Book your turn">Marque a sua vez</h2><p class="sub" data-en="Your request goes by WhatsApp. The owner replies to confirm.">O pedido segue por WhatsApp. A casa responde a confirmar.</p>
+<div class="bk"><form id="f" novalidate><fieldset><legend data-en="What would you like?">O que quer fazer?</legend><div class="chips wrap" id="svc"></div></fieldset><fieldset><legend data-en="Day">Dia</legend><div class="chips" id="day"></div></fieldset><fieldset><legend data-en="Time">Hora</legend><div class="chips" id="hour"></div></fieldset><label class="lb" for="name" data-en="Your name">O seu nome</label><input class="fld" id="name" autocomplete="name" maxlength="60"><button class="btn" id="go" data-en="Send by WhatsApp">Pedir por WhatsApp</button><p id="err" role="status"></p></form>
+<div><div class="ph" id="phone" lang="pt-PT"><time id="tm"></time><div class="d" id="td"></div><div class="nt"><i><span>Barbearia Espaço C</span><span>agora</span></i><b id="nm"></b><span id="nb"></span></div><div class="wa" id="wm"></div><a class="wb" id="wb" target="_blank" rel="noopener">Abrir no WhatsApp</a></div>
+<p class="cap" data-en="Example of the owner’s phone. In this proposal WhatsApp opens with no recipient, so nothing reaches the owner.">Exemplo do telemóvel da casa. Nesta proposta o WhatsApp abre sem destinatário, por isso nada chega à casa.</p></div></div></div></section>
+<section class="sec vis" id="onde"><div class="in g"><div><h2 data-en="Find us">Onde estamos</h2><p class="adr">R. de Serpa Pinto 123,<br>7000-537 Évora</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Barbearia%20Espa%C3%A7o%20C%2C%20R.%20de%20Serpa%20Pinto%20123%2C%207000-537%20%C3%89vora" target="_blank" rel="noopener" data-en="Open the map">Abrir no mapa</a><a class="btn call" href="#onde" data-en="Call">Ligar</a><p id="cn2" role="status"></p><p data-en="4.8 out of 5 on Google, from 25 reviews (25 Dec 2026)">4,8 em 5 no Google, com 25 avaliações (25/12/2026)</p></div>
+<div><h2 data-en="Opening hours">Horário</h2><p class="open"></p><table class="hr"><tbody id="hrs"></tbody></table></div></div></section>
+<section class="todo"><div class="in"><h2 data-en="What is still needed">O que falta para ficar pronto</h2><ul><li data-en="Prices and the final list">Preços e lista final</li><li data-en="Confirm the opening hours, taken from public pages">Confirmar o horário, tirado de páginas públicas</li><li data-en="WhatsApp number that receives the requests">Número de WhatsApp para receber os pedidos</li><li data-en="Three or four photos of the place">Três ou quatro fotografias da casa</li><li data-en="Phone alert: install the free ntfy app">Alerta no telemóvel: instalar a aplicação gratuita ntfy</li></ul></div></section>
+</main>
+<footer><div class="in"><span>Barbearia Espaço C, Évora</span><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a></div></footer>
+<div class="bar"><a class="w wq" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.200-1.400A10 10 0 1 0 12 2zm5.300 14c-.200.700-1.300 1.300-1.900 1.300-.500.100-1.100.100-3.200-.800-2.700-1.200-4.400-3.900-4.600-4.100-.100-.200-1-1.400-1-2.600s.700-1.900.900-2.100c.200-.300.500-.300.700-.300h.500c.200 0 .400 0 .600.500l.800 2c.100.200.100.300 0 .500l-.500.700c-.200.200-.300.300-.100.600.100.300.700 1.100 1.500 1.800 1 .900 1.900 1.200 2.100 1.300.300.100.400.100.600-.100l.800-1c.200-.300.400-.200.600-.100l1.900.900c.300.100.500.200.500.300.100.200.100.700-.200 1.200z"/></svg>WhatsApp</a><a class="cl call" href="#onde" aria-label="Ligar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.600 2.500 9.500 3l1.300 4.400-2 1.900a14 14 0 0 0 5.900 5.900l1.900-2 4.400 1.300.500 2.900c.100 2-1.400 3.600-3.400 3.600C9.600 21 3 14.400 3 5.900c0-2 1.600-3.500 3.600-3.400z"/></svg></a><a href="#marcar" data-en="Book">Marcar</a></div>
+<script>
+// CONFIG. Written by build.mjs. To switch a shop on: node go-live.mjs <shop id> <WhatsApp number>
+const C={"live":false,"whatsapp":"","ntfy":"","kind":"cut","hours":[[],[[540,780],[870,1140]],[[540,780],[870,1140]],[[540,780],[870,1140]],[[540,780],[870,1140]],[[540,780],[870,1140]],[[480,720]]],"svc":[["Corte","Haircut"],["Corte com máquina","Clipper cut"],["Barba","Beard trim"],["Corte e barba","Haircut and beard"]]};
+{ // Booking, opening hours and language. C comes from the page: see CONFIG at the top of the script.
+const $=i=>document.getElementById(i),X=(t,a={},...k)=>{const e=document.createElement(t);for(const p in a)p in e?e[p]=a[p]:e.setAttribute(p,a[p]);e.append(...k);return e};
+const DAY=[['domingo','Sunday'],['segunda-feira','Monday'],['terça-feira','Tuesday'],['quarta-feira','Wednesday'],['quinta-feira','Thursday'],['sexta-feira','Friday'],['sábado','Saturday']];
+const cap=s=>s[0].toUpperCase()+s.slice(1),hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+let S={en:false,svc:0,day:0,hour:null,n:2,nights:2,name:'',sent:false};
+const T=(p,e)=>S.en?e:p;
+// "now" in Évora, wherever the visitor is
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));
+const now=new Date(p.year,p.month-1,p.day),mins=p.hour*60+p.minute;
+const H=C.hours||[0,1,2,3,4,5,6].map(()=>C.kind=='table'?[[750,900],[1170,1320]]:[[600,1080]]);
+const days=[];for(let i=1;days.length<12&&i<40;i++){const d=new Date(p.year,p.month-1,p.day+i);if(C.kind=='stay'||H[d.getDay()].length)days.push(d)}
+const dm=d=>d.getDate()+'/'+(d.getMonth()+1),dn=(d,l)=>DAY[d.getDay()][l].split('-')[0];
+const slots=()=>H[days[S.day].getDay()].flatMap(([a,b])=>{const o=[];for(let m=a;m<=b-(C.kind=='table'?60:30);m+=30)o.push(hm(m));return o});
+const chips=(id,arr,key)=>{const box=$(id);if(!box)return;const x=box.scrollLeft;box.replaceChildren(...arr.map(([v,t,s])=>{const b=X('button',{type:'button'},t);if(s)b.append(X('small',{},s));b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{S[key]=v;if(key=='day')S.hour=null;S.sent=false;draw()};return b}));box.scrollLeft=x};
+// The owner always receives Portuguese, also when the customer reads the site in English.
+const msg=()=>{const d=days[S.day],D=`${dn(d,0)}, ${dm(d)}`,h=S.hour||'__:__',w=S.name.trim();
+let m=C.kind=='cut'?`Olá! Queria marcar ${C.svc[S.svc][0].toLowerCase()} para ${D}, às ${h}.`:C.kind=='table'?`Olá! Queria reservar mesa para ${S.n} ${S.n==1?'pessoa':'pessoas'}, ${D}, às ${h}.`:C.kind=='stay'?`Olá! Têm disponibilidade a partir de ${D}, ${S.nights} ${S.nights==1?'noite':'noites'}, para ${S.n} ${S.n==1?'pessoa':'pessoas'}?`:`Olá! Queria reservar para levantar na loja: ${C.svc[S.svc][0].toLowerCase()}. Passo ${D}, às ${h}.`;
+return m+(w?`\nNome: ${w}`:'')+(S.en?'\n(O cliente fala inglês)':'')};
+const brief=()=>{const d=days[S.day],D=`${dn(d,0)} ${dm(d)}`,h=S.hour||'__:__';return C.kind=='cut'?`${C.svc[S.svc][0]}, ${D} às ${h}`:C.kind=='table'?`Mesa para ${S.n}, ${D} às ${h}`:C.kind=='stay'?`${S.n} pessoas, ${S.nights} noites desde ${D}`:`${C.svc[S.svc][0]}, ${D} às ${h}`};
+const wa=t=>'https://wa.me/'+(C.live?C.whatsapp:'')+'?text='+encodeURIComponent(t);
+const base=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
+function draw(){
+document.documentElement.lang=S.en?'en':'pt-PT';base.forEach(([e,a,b])=>e.innerHTML=S.en?b:a);
+$('lang').textContent=S.en?'PT':'EN';$('lang').setAttribute('aria-label',S.en?'Mudar para português':'Switch to English');
+chips('svc',C.svc.map((s,i)=>[i,s[S.en?1:0]]),'svc');
+chips('n',[1,2,3,4,5,6,7,8].map(i=>[i,String(i)]),'n');chips('nights',[1,2,3,4,5,6,7].map(i=>[i,String(i)]),'nights');
+chips('day',days.map((d,i)=>[i,cap(dn(d,S.en?1:0)),dm(d)]),'day');
+chips('hour',slots().map(h=>[h,h]),'hour');
+$('hrs').replaceChildren(...(C.hours?[1,2,3,4,5,6,0].map(i=>X('tr',{className:i==now.getDay()?'now':''},X('td',{},cap(DAY[i][S.en?1:0])),X('td',{},H[i].length?H[i].map(r=>hm(r[0])+'–'+hm(r[1])).join(', '):T('Fechado','Closed')))):[X('tr',{},X('td',{},T('Horário a indicar pela casa','Opening hours to be added by the owner')))]));
+const r=C.hours&&H[now.getDay()].find(r=>mins<r[1]),st=!C.hours?'':r?(mins>=r[0]?T(`Pelo horário, aberto agora até às ${hm(r[1])}`,`By these hours, open now until ${hm(r[1])}`):T(`Hoje abre às ${hm(r[0])}`,`Opens today at ${hm(r[0])}`)):T('Fechado agora. Pode pedir por mensagem.','Closed now. You can still send a request.');
+document.querySelectorAll('.open').forEach(e=>e.textContent=st);
+$('tm').textContent=hm(mins);$('td').textContent=`${DAY[now.getDay()][0]}, ${dm(now)}`;
+$('nb').textContent=brief();$('nm').textContent=C.kind=='cut'?'Novo pedido de marcação':C.kind=='ask'?'Novo pedido da loja':'Novo pedido de reserva';
+$('wm').textContent=msg();$('wb').href=wa(msg());
+$('phone').classList.toggle('new',S.sent);document.querySelectorAll('.wq').forEach(a=>a.href=wa(C.kind=='cut'?'Olá! Queria fazer uma marcação.':C.kind=='ask'?'Olá! Tenho uma pergunta sobre a loja.':'Olá! Queria fazer uma reserva.'));
+}
+// In a proposal the call buttons must not ring the real shop.
+if(!C.live)document.querySelectorAll('.call').forEach(a=>a.addEventListener('click',()=>{$('cn2').textContent=T('Demonstração: no site oficial, este botão liga logo para a casa.','Demo: on the official site this button calls the owner straight away.')}));
+$('lang').onclick=()=>{S.en=!S.en;$('err').textContent='';draw()};
+$('name').oninput=e=>{S.name=e.target.value;S.sent=false;$('wm').textContent=msg();$('wb').href=wa(msg())};
+$('f').onsubmit=e=>{e.preventDefault();
+if($('hour')&&!S.hour){$('err').textContent=T('Escolha uma hora.','Please choose a time.');$('hour').scrollIntoView({block:'center'});return}
+if(!S.name.trim()){$('err').textContent=T('Escreva o seu nome.','Please write your name.');$('name').focus();return}
+S.sent=true;draw();
+if(C.live){ // phone alert without personal data (the topic is readable by others), then WhatsApp with the details
+if(C.ntfy)fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:C.ntfy,title:$('nm').textContent,message:brief()})}).catch(console.error);
+location.href=wa(msg())}
+$('err').textContent=C.live?T('A abrir o WhatsApp. O pedido só segue quando carregar em enviar.','Opening WhatsApp. The request goes when you press send.'):T('Demonstração: nada foi enviado. Veja o telemóvel da casa.','Demo: nothing was sent. See the owner’s phone.');
+$('phone').scrollIntoView({block:'center'})};
+const start=d=>{if(d&&'svc'in d){S={...S,...d};$('name').value=S.name}draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start();
+}
+
+</script></body></html>

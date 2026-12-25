@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<title>TasCastiço</title>
+<meta name="description" content="Proposta de site, ainda não oficial."><meta property="og:title" content="TasCastiço"><meta property="og:description" content="Proposta de site, ainda não oficial.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<!-- Design adapted from "058 Handwritten Accents" in 100 CSS Designs, https://github.com/mmrahmanbappi/100-css-designs
+MIT License
+
+Copyright (c) 2026 mmrahmanbappi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<style>
+/* Shared parts of every site: list, booking, hours, notification. Each site sets the variables. */
+*{box-sizing:border-box;margin:0;min-width:0}
+:root{--r:0px;--bw:1px;--pad:max(5vw,18px)}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--bd);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+img,svg{max-width:100%;display:block}a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.in{max-width:1140px;margin-inline:auto}
+.prop{background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 14px}
+.nav{display:flex;align-items:center;gap:22px;padding:12px var(--pad);font-weight:600}
+.nav b{font:var(--navf,700 20px var(--hd));margin-right:auto}
+.nav a{text-decoration:none;padding:10px 0}.nav a:hover{text-decoration:underline}
+.nav button{font:700 15px var(--bd);min-width:48px;height:44px;background:none;color:inherit;border:2px solid currentColor;border-radius:var(--r);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:13px 26px;background:var(--acc);color:var(--on);border:var(--bb,0);border-radius:var(--r);font:700 17px var(--bd);text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.sec{padding:clamp(48px,8vw,96px) var(--pad)}
+.sec h2{font:var(--h2w,400) clamp(32px,5.4vw,52px)/1.05 var(--hd);margin-bottom:10px;text-wrap:balance}
+.sub{color:var(--mut);max-width:58ch;margin-bottom:28px}
+.list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+.list li{display:flex;gap:14px;align-items:baseline;justify-content:space-between;padding:16px 0;border-bottom:var(--bw) solid var(--line);font-size:20px}
+.list b{font:var(--h2w,400) 1.15em/1.2 var(--hd)}.list small{display:block;color:var(--mut);font-size:15px;line-height:1.45}
+.pr{flex:none;font-size:15px;color:var(--mut);border:1px dashed currentColor;border-radius:var(--r);padding:2px 10px;white-space:nowrap}
+.cards .list,.list.cards{gap:18px}.list.cards li{background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r);padding:22px;align-items:flex-start}
+.bk{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);align-items:start}
+fieldset{border:0;padding:0;margin:0 0 22px}legend,.lb{font-weight:700;padding:0;margin-bottom:9px;display:block}
+.chips{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;margin:-3px;scrollbar-width:thin}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chips button{flex:none;scroll-snap-align:start;min-height:48px;padding:8px 16px;font:600 16px/1.2 var(--bd);background:var(--card);color:var(--cink,var(--ink));border:max(1px,var(--bw)) solid var(--line);border-radius:var(--r);cursor:pointer}
+.chips button small{display:block;font-weight:400;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.fld{display:block;width:100%;height:52px;font:16px var(--bd);padding:0 14px;background:var(--card);color:var(--cink,var(--ink));border:max(1px,var(--bw)) solid var(--line);border-radius:var(--r);margin-bottom:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pr.ok{border:0;color:inherit;font-weight:700}[hidden]{display:none!important}.bk.one{grid-template-columns:minmax(0,680px)}
+#go{width:100%}#err{font-weight:700;min-height:1.6em;margin-top:8px}
+/* the owner's phone */
+.ph{background:linear-gradient(160deg,#243b55,#141e30 70%);color:#fff;border-radius:38px;border:9px solid #0b0b0d;padding:26px 14px 18px;font:15px/1.4 system-ui,sans-serif;max-width:380px;width:100%;margin-inline:auto;box-shadow:0 20px 44px #0005;min-height:480px;display:flex;flex-direction:column;gap:12px}
+.ph time{font-size:52px;font-weight:300;line-height:1;text-align:center}.ph .d{text-align:center;font-size:15px;opacity:.9;margin-bottom:10px}
+.nt{background:#ffffffe8;color:#111;border-radius:18px;padding:12px 14px}.nt b{display:block}.nt i{font-style:normal;font-size:13px;color:#555;display:flex;justify-content:space-between;margin-bottom:2px}
+.new .nt{animation:drop .5s cubic-bezier(.2,1.3,.4,1)}@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.wa{background:#d9fdd3;color:#111;border-radius:14px 14px 3px 14px;padding:12px 14px;white-space:pre-line;margin-top:auto}
+.ph .wb{background:#1fa855;color:#fff;border-radius:99px;min-height:50px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;text-align:center;padding:6px 16px}
+.cap{font-size:14px;color:var(--mut);text-align:center;margin:14px auto 0;max-width:42ch}
+.vis{background:var(--alt);color:var(--altink)}.vis .sub{color:inherit;opacity:.85}
+.vis .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,6vw,80px)}
+.hr{width:100%;border-collapse:collapse}.hr td{padding:10px 0;border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent)}.hr td:last-child{text-align:right;font-variant-numeric:tabular-nums}.hr td:only-child{text-align:left}.hr .now{font-weight:800}
+.adr{font:var(--h2w,400) clamp(22px,3vw,30px)/1.25 var(--hd);margin-bottom:16px}
+.vis .btn{margin:4px 10px 18px 0}.vis p{margin-bottom:12px}
+.todo{background:#fff6cf;color:#2a2410;font:16px/1.55 system-ui,sans-serif;padding:36px var(--pad)}.todo h2{font:700 24px/1.2 system-ui,sans-serif;margin-bottom:10px}.todo ul{padding-left:20px;columns:2;column-gap:50px}.todo li{margin-bottom:6px;break-inside:avoid}
+footer{padding:26px var(--pad);font-size:14px}footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:none;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.bar a{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r);font:700 17px var(--bd);text-decoration:none;background:var(--acc);color:var(--on)}
+.bar .w{background:#1fa855;color:#fff}.bar .cl{flex:0 0 56px;background:none;color:var(--ink);border:2px solid currentColor}.bar svg{flex:none;width:22px;height:22px;fill:currentColor}
+@media(max-width:760px){.bar{display:flex}.nav a{display:none}.list,.bk,.vis .g{grid-template-columns:minmax(0,1fr)}.todo ul{columns:1}.list li{font-size:19px}}
+@media(min-width:761px){body{padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:root{color-scheme:light;--bg:#fffefa;--ink:#1c3fae;--card:#fff;--line:#1c3fae;--mut:#4a5ea6;--acc:#e23a2a;--on:#fff;--hd:"Caveat Brush",cursive;--bd:"Plus Jakarta Sans",system-ui,sans-serif;--r:16px 8px 18px 9px;--bw:2px;--alt:#e23a2a;--altink:#fffefa}
+body{background:repeating-linear-gradient(0deg,transparent 0 5px,#1c3fae08 5px 6px),repeating-linear-gradient(90deg,transparent 0 5px,#1c3fae08 5px 6px),#fffefa}
+.tc{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;padding:0 var(--pad) 40px;gap:20px}
+.tc h1{font:400 clamp(76px,11.500vw,176px)/.85 var(--hd);transform:rotate(-5deg);transform-origin:0 100%;color:#e23a2a}.tc p{font:700 clamp(30px,3.200vw,42px)/1.1 Caveat,cursive;margin:26px 0 22px;max-width:18ch}
+.tc svg{width:100%;height:auto;max-height:84svh}.list b{font-size:36px}.pr{font:700 21px Caveat,cursive}.sec h2{font-size:clamp(50px,8vw,92px);line-height:.95}.legend,legend,.lb{font:700 27px Caveat,cursive}.vis .btn{background:#fffefa;color:#1c3fae}.btn{border-radius:18px 10px 20px 8px}.vis{border-radius:0}
+@media(max-width:760px){.tc{grid-template-columns:minmax(0,1fr);gap:0}.tc svg{order:-1;max-height:48svh}.tc h1{margin-top:22px}.tc p{margin-top:20px}}
+</style></head><body class="k-table">
+<div class="prop" data-en="Website proposal, not official yet">Proposta de site, ainda não oficial</div>
+<nav class="nav"><b> </b><a href="#lista" data-en="On the table">À mesa</a><a href="#marcar" data-en="Book">Reservar</a><a href="#onde" data-en="Find us">Onde estamos</a><button id="lang" type="button">EN</button></nav>
+<main>
+<header class="tc"><div><h1>TasCastiço</h1><p data-en="Family small plates, on Rua do Raimundo.">Petiscos de família, na Rua do Raimundo.</p><a class="btn" href="#marcar" data-en="Book a table">Reservar mesa</a></div>
+<svg viewBox="0 0 760 640" role="img" aria-label="Desenhos a caneta de petiscos: azeitonas, chouriço, queijo, pão, camarão e vinho"><g fill="none" stroke="#1c3fae" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<g><path d="M66 180C62 92 130 40 210 44S340 104 336 186 268 318 190 314 70 262 66 180Z" fill="#fff"/><path d="M94 180C92 110 146 70 208 72S308 122 306 184 254 288 192 286 98 244 94 180Z"/><g transform="rotate(0 160 130)"><ellipse cx="160" cy="130" rx="24" ry="17" fill="#4a2a5c"/><circle cx="173" cy="130" r="5" fill="#e23a2a"/></g><g transform="rotate(40 216 120)"><ellipse cx="216" cy="120" rx="24" ry="17" fill="#8aa33a"/><circle cx="229" cy="120" r="5" fill="#e23a2a"/></g><g transform="rotate(80 258 160)"><ellipse cx="258" cy="160" rx="24" ry="17" fill="#8aa33a"/><circle cx="271" cy="160" r="5" fill="#e23a2a"/></g><g transform="rotate(120 140 184)"><ellipse cx="140" cy="184" rx="24" ry="17" fill="#4a2a5c"/><circle cx="153" cy="184" r="5" fill="#e23a2a"/></g><g transform="rotate(160 196 176)"><ellipse cx="196" cy="176" rx="24" ry="17" fill="#8aa33a"/><circle cx="209" cy="176" r="5" fill="#e23a2a"/></g><g transform="rotate(200 246 214)"><ellipse cx="246" cy="214" rx="24" ry="17" fill="#8aa33a"/><circle cx="259" cy="214" r="5" fill="#e23a2a"/></g><g transform="rotate(240 168 234)"><ellipse cx="168" cy="234" rx="24" ry="17" fill="#4a2a5c"/><circle cx="181" cy="234" r="5" fill="#e23a2a"/></g><g transform="rotate(280 214 238)"><ellipse cx="214" cy="238" rx="24" ry="17" fill="#8aa33a"/><circle cx="227" cy="238" r="5" fill="#e23a2a"/></g></g>
+<g><path d="M392 108Q380 40 470 32L660 40Q716 50 708 120L694 178Q680 206 620 204L440 196Q394 190 392 108Z" fill="#fff"/><circle cx="450" cy="118" r="35" fill="#e2503a"/><circle cx="440" cy="110" r="5" fill="#fff" stroke="none"/><circle cx="458" cy="126" r="4" fill="#fff" stroke="none"/><path d="M436 134q8 8 18 6"/><circle cx="492" cy="128" r="35" fill="#e2503a"/><circle cx="482" cy="120" r="5" fill="#fff" stroke="none"/><circle cx="500" cy="136" r="4" fill="#fff" stroke="none"/><path d="M478 144q8 8 18 6"/><circle cx="534" cy="118" r="35" fill="#e2503a"/><circle cx="524" cy="110" r="5" fill="#fff" stroke="none"/><circle cx="542" cy="126" r="4" fill="#fff" stroke="none"/><path d="M520 134q8 8 18 6"/><circle cx="576" cy="128" r="35" fill="#e2503a"/><circle cx="566" cy="120" r="5" fill="#fff" stroke="none"/><circle cx="584" cy="136" r="4" fill="#fff" stroke="none"/><path d="M562 144q8 8 18 6"/><circle cx="618" cy="118" r="35" fill="#e2503a"/><circle cx="608" cy="110" r="5" fill="#fff" stroke="none"/><circle cx="626" cy="126" r="4" fill="#fff" stroke="none"/><path d="M604 134q8 8 18 6"/><circle cx="660" cy="128" r="35" fill="#e2503a"/><circle cx="650" cy="120" r="5" fill="#fff" stroke="none"/><circle cx="668" cy="136" r="4" fill="#fff" stroke="none"/><path d="M646 144q8 8 18 6"/></g>
+<g><path d="M372 356C370 280 440 236 520 240S650 300 646 372 580 494 502 490 374 432 372 356Z" fill="#fff"/><path d="M440 390L510 290L596 380Q520 430 440 390Z" fill="#ffd55e"/><path d="M440 390V416Q520 454 596 406V380"/><circle cx="500" cy="352" r="8"/><circle cx="530" cy="376" r="10"/><circle cx="548" cy="350" r="6"/><path d="M420 330q14-24 30-26M600 440q-16 22-40 26"/></g>
+<g><path d="M66 442Q60 380 130 372Q220 356 286 386Q330 408 316 452Q300 500 200 504Q80 506 66 442Z" fill="#e8ac5c"/><path d="M112 400l26 74M164 386l26 92M220 386l22 84M272 400l12 54" stroke="#fff" stroke-width="8"/></g>
+<g><path d="M676 300H740Q748 380 708 394V476M684 480H734" /><path d="M679 336Q700 326 741 336Q742 380 708 394Q676 380 679 336Z" fill="#a3163a"/></g>
+<g><path d="M90 590Q180 548 300 572" /><path d="M300 572Q312 556 326 566Q340 578 322 590" fill="#e8ac5c"/><path d="M340 560C350 540 396 520 430 548S440 612 400 606 372 580 392 572" stroke-width="22" stroke="#ff8a5c"/><path d="M348 552l-10-26M366 542l-4-28M348 552q-40-6-64-40M352 548q-20-24-26-52"/></g>
+<g><path d="M500 560H700M500 560Q506 616 556 620H646Q694 616 700 560" fill="#fff"/><path d="M520 560q16-32 40-14q20-34 48-8q30-26 48 6q20-8 24 16" fill="#8aa33a"/><path d="M526 584Q600 604 676 584"/></g>
+<path d="M340 340q20-14 30 6M350 210l12 20M706 236l-14 20" stroke="#e23a2a"/><path d="M30 336q14 14 28 0t28 0 28 0 28 0" stroke="#e23a2a"/></g></svg></header>
+<section class="sec lst" id="lista"><div class="in"><h2 data-en="Written on the tablecloth">Escrito na toalha</h2><p class="sub" data-en="These sections are an example. The owner sends the menu and prices.">As secções são um exemplo. A casa envia a ementa e os preços.</p>
+<ul class="list "><li><div><b data-en="Small plates">Petiscos</b></div><span class="pr" data-en="price">preço</span></li><li><div><b data-en="Alentejo dishes">Pratos alentejanos</b></div><span class="pr" data-en="price">preço</span></li><li><div><b data-en="Desserts">Sobremesas</b></div><span class="pr" data-en="price">preço</span></li><li><div><b data-en="Regional wine">Vinho da região</b></div><span class="pr" data-en="price">preço</span></li></ul></div></section>
+
+<section class="sec book" id="marcar"><div class="in"><h2 data-en="Book a table">Reserve mesa</h2><p class="sub" data-en="Your request goes by WhatsApp. The owner replies to confirm.">O pedido segue por WhatsApp. A casa responde a confirmar.</p>
+<div class="bk"><form id="f" novalidate><fieldset><legend data-en="How many people?">Quantas pessoas?</legend><div class="chips wrap" id="n"></div></fieldset><fieldset><legend data-en="Day">Dia</legend><div class="chips" id="day"></div></fieldset><fieldset><legend data-en="Time">Hora</legend><div class="chips" id="hour"></div></fieldset><label class="lb" for="name" data-en="Your name">O seu nome</label><input class="fld" id="name" autocomplete="name" maxlength="60"><button class="btn" id="go" data-en="Send by WhatsApp">Pedir por WhatsApp</button><p id="err" role="status"></p></form>
+<div><div class="ph" id="phone" lang="pt-PT"><time id="tm"></time><div class="d" id="td"></div><div class="nt"><i><span>TasCastiço</span><span>agora</span></i><b id="nm"></b><span id="nb"></span></div><div class="wa" id="wm"></div><a class="wb" id="wb" target="_blank" rel="noopener">Abrir no WhatsApp</a></div>
+<p class="cap" data-en="Example of the owner’s phone. In this proposal WhatsApp opens with no recipient, so nothing reaches the owner.">Exemplo do telemóvel da casa. Nesta proposta o WhatsApp abre sem destinatário, por isso nada chega à casa.</p></div></div></div></section>
+<section class="sec vis" id="onde"><div class="in g"><div><h2 data-en="Find us">Onde estamos</h2><p class="adr">R. do Raimundo 113,<br>7000-661 Évora</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=TasCasti%C3%A7o%2C%20R.%20do%20Raimundo%20113%2C%207000-661%20%C3%89vora" target="_blank" rel="noopener" data-en="Open the map">Abrir no mapa</a><a class="btn call" href="#onde" data-en="Call">Ligar</a><p id="cn2" role="status"></p><p><span data-en="Phone">Telefone</span>: 966 925 894</p><p data-en="4.6 out of 5 on Google, from 86 reviews (25 Dec 2026)">4,6 em 5 no Google, com 86 avaliações (25/12/2026)</p></div>
+<div><h2 data-en="Opening hours">Horário</h2><p class="open"></p><table class="hr"><tbody id="hrs"></tbody></table></div></div></section>
+<section class="todo"><div class="in"><h2 data-en="What is still needed">O que falta para ficar pronto</h2><ul><li data-en="Prices and the final list">Preços e lista final</li><li data-en="Confirm the opening hours, taken from public pages">Confirmar o horário, tirado de páginas públicas</li><li data-en="WhatsApp number that receives the requests">Número de WhatsApp para receber os pedidos</li><li data-en="Three or four photos of the place">Três ou quatro fotografias da casa</li><li data-en="Phone alert: install the free ntfy app">Alerta no telemóvel: instalar a aplicação gratuita ntfy</li></ul></div></section>
+</main>
+<footer><div class="in"><span>TasCastiço, Évora</span><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a></div></footer>
+<div class="bar"><a class="w wq" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.200-1.400A10 10 0 1 0 12 2zm5.300 14c-.200.700-1.300 1.300-1.900 1.300-.500.100-1.100.100-3.200-.800-2.700-1.200-4.400-3.900-4.600-4.100-.100-.200-1-1.400-1-2.600s.700-1.900.900-2.100c.200-.300.500-.300.700-.300h.500c.200 0 .400 0 .600.500l.800 2c.100.200.100.300 0 .500l-.500.700c-.200.200-.300.300-.100.600.100.300.700 1.100 1.500 1.800 1 .900 1.900 1.200 2.100 1.300.300.100.400.100.600-.100l.800-1c.200-.300.400-.200.600-.100l1.900.900c.300.100.500.200.500.300.100.200.100.700-.200 1.200z"/></svg>WhatsApp</a><a class="cl call" href="#onde" aria-label="Ligar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.600 2.500 9.500 3l1.300 4.400-2 1.900a14 14 0 0 0 5.900 5.900l1.900-2 4.400 1.300.500 2.900c.100 2-1.400 3.600-3.400 3.600C9.600 21 3 14.400 3 5.900c0-2 1.600-3.500 3.600-3.400z"/></svg></a><a href="#marcar" data-en="Book">Reservar</a></div>
+<script>
+// CONFIG. Written by build.mjs. To switch a shop on: node go-live.mjs <shop id> <WhatsApp number>
+const C={"live":false,"whatsapp":"","ntfy":"","kind":"table","hours":[[],[],[[720,900],[1140,1320]],[[720,900],[1140,1320]],[[720,900],[1140,1320]],[[720,900],[1140,1320]],[[720,900],[1140,1320]]],"svc":[["Petiscos","Small plates"],["Pratos alentejanos","Alentejo dishes"],["Sobremesas","Desserts"],["Vinho da região","Regional wine"]]};
+{ // Booking, opening hours and language. C comes from the page: see CONFIG at the top of the script.
+const $=i=>document.getElementById(i),X=(t,a={},...k)=>{const e=document.createElement(t);for(const p in a)p in e?e[p]=a[p]:e.setAttribute(p,a[p]);e.append(...k);return e};
+const DAY=[['domingo','Sunday'],['segunda-feira','Monday'],['terça-feira','Tuesday'],['quarta-feira','Wednesday'],['quinta-feira','Thursday'],['sexta-feira','Friday'],['sábado','Saturday']];
+const cap=s=>s[0].toUpperCase()+s.slice(1),hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+let S={en:false,svc:0,day:0,hour:null,n:2,nights:2,name:'',sent:false};
+const T=(p,e)=>S.en?e:p;
+// "now" in Évora, wherever the visitor is
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));
+const now=new Date(p.year,p.month-1,p.day),mins=p.hour*60+p.minute;
+const H=C.hours||[0,1,2,3,4,5,6].map(()=>C.kind=='table'?[[750,900],[1170,1320]]:[[600,1080]]);
+const days=[];for(let i=1;days.length<12&&i<40;i++){const d=new Date(p.year,p.month-1,p.day+i);if(C.kind=='stay'||H[d.getDay()].length)days.push(d)}
+const dm=d=>d.getDate()+'/'+(d.getMonth()+1),dn=(d,l)=>DAY[d.getDay()][l].split('-')[0];
+const slots=()=>H[days[S.day].getDay()].flatMap(([a,b])=>{const o=[];for(let m=a;m<=b-(C.kind=='table'?60:30);m+=30)o.push(hm(m));return o});
+const chips=(id,arr,key)=>{const box=$(id);if(!box)return;const x=box.scrollLeft;box.replaceChildren(...arr.map(([v,t,s])=>{const b=X('button',{type:'button'},t);if(s)b.append(X('small',{},s));b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{S[key]=v;if(key=='day')S.hour=null;S.sent=false;draw()};return b}));box.scrollLeft=x};
+// The owner always receives Portuguese, also when the customer reads the site in English.
+const msg=()=>{const d=days[S.day],D=`${dn(d,0)}, ${dm(d)}`,h=S.hour||'__:__',w=S.name.trim();
+let m=C.kind=='cut'?`Olá! Queria marcar ${C.svc[S.svc][0].toLowerCase()} para ${D}, às ${h}.`:C.kind=='table'?`Olá! Queria reservar mesa para ${S.n} ${S.n==1?'pessoa':'pessoas'}, ${D}, às ${h}.`:C.kind=='stay'?`Olá! Têm disponibilidade a partir de ${D}, ${S.nights} ${S.nights==1?'noite':'noites'}, para ${S.n} ${S.n==1?'pessoa':'pessoas'}?`:`Olá! Queria reservar para levantar na loja: ${C.svc[S.svc][0].toLowerCase()}. Passo ${D}, às ${h}.`;
+return m+(w?`\nNome: ${w}`:'')+(S.en?'\n(O cliente fala inglês)':'')};
+const brief=()=>{const d=days[S.day],D=`${dn(d,0)} ${dm(d)}`,h=S.hour||'__:__';return C.kind=='cut'?`${C.svc[S.svc][0]}, ${D} às ${h}`:C.kind=='table'?`Mesa para ${S.n}, ${D} às ${h}`:C.kind=='stay'?`${S.n} pessoas, ${S.nights} noites desde ${D}`:`${C.svc[S.svc][0]}, ${D} às ${h}`};
+const wa=t=>'https://wa.me/'+(C.live?C.whatsapp:'')+'?text='+encodeURIComponent(t);
+const base=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
+function draw(){
+document.documentElement.lang=S.en?'en':'pt-PT';base.forEach(([e,a,b])=>e.innerHTML=S.en?b:a);
+$('lang').textContent=S.en?'PT':'EN';$('lang').setAttribute('aria-label',S.en?'Mudar para português':'Switch to English');
+chips('svc',C.svc.map((s,i)=>[i,s[S.en?1:0]]),'svc');
+chips('n',[1,2,3,4,5,6,7,8].map(i=>[i,String(i)]),'n');chips('nights',[1,2,3,4,5,6,7].map(i=>[i,String(i)]),'nights');
+chips('day',days.map((d,i)=>[i,cap(dn(d,S.en?1:0)),dm(d)]),'day');
+chips('hour',slots().map(h=>[h,h]),'hour');
+$('hrs').replaceChildren(...(C.hours?[1,2,3,4,5,6,0].map(i=>X('tr',{className:i==now.getDay()?'now':''},X('td',{},cap(DAY[i][S.en?1:0])),X('td',{},H[i].length?H[i].map(r=>hm(r[0])+'–'+hm(r[1])).join(', '):T('Fechado','Closed')))):[X('tr',{},X('td',{},T('Horário a indicar pela casa','Opening hours to be added by the owner')))]));
+const r=C.hours&&H[now.getDay()].find(r=>mins<r[1]),st=!C.hours?'':r?(mins>=r[0]?T(`Pelo horário, aberto agora até às ${hm(r[1])}`,`By these hours, open now until ${hm(r[1])}`):T(`Hoje abre às ${hm(r[0])}`,`Opens today at ${hm(r[0])}`)):T('Fechado agora. Pode pedir por mensagem.','Closed now. You can still send a request.');
+document.querySelectorAll('.open').forEach(e=>e.textContent=st);
+$('tm').textContent=hm(mins);$('td').textContent=`${DAY[now.getDay()][0]}, ${dm(now)}`;
+$('nb').textContent=brief();$('nm').textContent=C.kind=='cut'?'Novo pedido de marcação':C.kind=='ask'?'Novo pedido da loja':'Novo pedido de reserva';
+$('wm').textContent=msg();$('wb').href=wa(msg());
+$('phone').classList.toggle('new',S.sent);document.querySelectorAll('.wq').forEach(a=>a.href=wa(C.kind=='cut'?'Olá! Queria fazer uma marcação.':C.kind=='ask'?'Olá! Tenho uma pergunta sobre a loja.':'Olá! Queria fazer uma reserva.'));
+}
+// In a proposal the call buttons must not ring the real shop.
+if(!C.live)document.querySelectorAll('.call').forEach(a=>a.addEventListener('click',()=>{$('cn2').textContent=T('Demonstração: no site oficial, este botão liga logo para a casa.','Demo: on the official site this button calls the owner straight away.')}));
+$('lang').onclick=()=>{S.en=!S.en;$('err').textContent='';draw()};
+$('name').oninput=e=>{S.name=e.target.value;S.sent=false;$('wm').textContent=msg();$('wb').href=wa(msg())};
+$('f').onsubmit=e=>{e.preventDefault();
+if($('hour')&&!S.hour){$('err').textContent=T('Escolha uma hora.','Please choose a time.');$('hour').scrollIntoView({block:'center'});return}
+if(!S.name.trim()){$('err').textContent=T('Escreva o seu nome.','Please write your name.');$('name').focus();return}
+S.sent=true;draw();
+if(C.live){ // phone alert without personal data (the topic is readable by others), then WhatsApp with the details
+if(C.ntfy)fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:C.ntfy,title:$('nm').textContent,message:brief()})}).catch(console.error);
+location.href=wa(msg())}
+$('err').textContent=C.live?T('A abrir o WhatsApp. O pedido só segue quando carregar em enviar.','Opening WhatsApp. The request goes when you press send.'):T('Demonstração: nada foi enviado. Veja o telemóvel da casa.','Demo: nothing was sent. See the owner’s phone.');
+$('phone').scrollIntoView({block:'center'})};
+const start=d=>{if(d&&'svc'in d){S={...S,...d};$('name').value=S.name}draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start();
+}
+
+</script></body></html>
