@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="cs" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate">
+<title>Hoàng Bistro</title>
+<meta name="description" content="Návrh webu, zatím neoficiální."><meta property="og:title" content="Hoàng Bistro"><meta property="og:description" content="Návrh webu, zatím neoficiální.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Lora:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Design adapted from "083 Cottagecore" in 100 CSS Designs, https://github.com/mmrahmanbappi/100-css-designs
+MIT License
+
+Copyright (c) 2026 mmrahmanbappi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<style>
+/* Shared parts of every site: list, booking, hours, notification. Each site sets the variables. */
+*{box-sizing:border-box;margin:0;min-width:0}
+:root{--r:0px;--bw:1px;--pad:max(5vw,18px)}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--bd);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+img,svg{max-width:100%;display:block}a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.in{max-width:1140px;margin-inline:auto}
+.prop{background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 14px}
+.nav{display:flex;align-items:center;gap:22px;padding:12px var(--pad);font-weight:600}
+.nav b{font:var(--navf,700 20px var(--hd));margin-right:auto}
+.nav a{text-decoration:none;padding:10px 0}.nav a:hover{text-decoration:underline}
+.nav button{font:700 15px var(--bd);min-width:48px;height:44px;background:none;color:inherit;border:2px solid currentColor;border-radius:var(--r);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:13px 26px;background:var(--acc);color:var(--on);border:var(--bb,0);border-radius:var(--r);font:700 17px var(--bd);text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.sec{padding:clamp(48px,8vw,96px) var(--pad)}
+.sec h2{font:var(--h2w,400) clamp(32px,5.4vw,52px)/1.05 var(--hd);margin-bottom:10px;text-wrap:balance}
+.sub{color:var(--mut);max-width:58ch;margin-bottom:28px}
+.list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+.list li{display:flex;gap:14px;align-items:baseline;justify-content:space-between;padding:16px 0;border-bottom:var(--bw) solid var(--line);font-size:20px}
+.list b{font:var(--h2w,400) 1.15em/1.2 var(--hd)}.list small{display:block;color:var(--mut);font-size:15px;line-height:1.45}
+.pr{flex:none;font-size:15px;color:var(--mut);border:1px dashed currentColor;border-radius:var(--r);padding:2px 10px;white-space:nowrap}
+.cards .list,.list.cards{gap:18px}.list.cards li{background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r);padding:22px;align-items:flex-start}
+.bk{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);align-items:start}
+fieldset{border:0;padding:0;margin:0 0 22px}legend,.lb{font-weight:700;padding:0;margin-bottom:9px;display:block}
+.chips{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;margin:-3px;scrollbar-width:thin}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chips button{flex:none;scroll-snap-align:start;min-height:48px;padding:8px 16px;font:600 16px/1.2 var(--bd);background:var(--card);color:var(--cink,var(--ink));border:max(1px,var(--bw)) solid var(--line);border-radius:var(--r);cursor:pointer}
+.chips button small{display:block;font-weight:400;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.fld{display:block;width:100%;height:52px;font:16px var(--bd);padding:0 14px;background:var(--card);color:var(--cink,var(--ink));border:max(1px,var(--bw)) solid var(--line);border-radius:var(--r);margin-bottom:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pr.ok{border:0;color:inherit;font-weight:700}[hidden]{display:none!important}.bk.one{grid-template-columns:minmax(0,680px)}
+#go{width:100%}#err{font-weight:700;min-height:1.6em;margin-top:8px}
+/* the owner's phone */
+.ph{background:linear-gradient(160deg,#243b55,#141e30 70%);color:#fff;border-radius:38px;border:9px solid #0b0b0d;padding:26px 14px 18px;font:15px/1.4 system-ui,sans-serif;max-width:380px;width:100%;margin-inline:auto;box-shadow:0 20px 44px #0005;min-height:480px;display:flex;flex-direction:column;gap:12px}
+.ph time{font-size:52px;font-weight:300;line-height:1;text-align:center}.ph .d{text-align:center;font-size:15px;opacity:.9;margin-bottom:10px}
+.nt{background:#ffffffe8;color:#111;border-radius:18px;padding:12px 14px}.nt b{display:block}.nt i{font-style:normal;font-size:13px;color:#555;display:flex;justify-content:space-between;margin-bottom:2px}
+.new .nt{animation:drop .5s cubic-bezier(.2,1.3,.4,1)}@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.wa{background:#d9fdd3;color:#111;border-radius:14px 14px 3px 14px;padding:12px 14px;white-space:pre-line;margin-top:auto}
+.ph .wb{background:#1fa855;color:#fff;border-radius:99px;min-height:50px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;text-align:center;padding:6px 16px}
+.cap{font-size:14px;color:var(--mut);text-align:center;margin:14px auto 0;max-width:42ch}
+.vis{background:var(--alt);color:var(--altink)}.vis .sub{color:inherit;opacity:.85}
+.vis .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,6vw,80px)}
+.hr{width:100%;border-collapse:collapse}.hr td{padding:10px 0;border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent)}.hr td:last-child{text-align:right;font-variant-numeric:tabular-nums}.hr td:only-child{text-align:left}.hr .now{font-weight:800}
+.adr{font:var(--h2w,400) clamp(22px,3vw,30px)/1.25 var(--hd);margin-bottom:16px}
+.vis .btn{margin:4px 10px 18px 0}.vis p{margin-bottom:12px}
+.todo{background:#fff6cf;color:#2a2410;font:16px/1.55 system-ui,sans-serif;padding:36px var(--pad)}.todo h2{font:700 24px/1.2 system-ui,sans-serif;margin-bottom:10px}.todo ul{padding-left:20px;columns:2;column-gap:50px}.todo li{margin-bottom:6px;break-inside:avoid}
+footer{padding:26px var(--pad);font-size:14px}footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:none;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.bar a{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r);font:700 17px var(--bd);text-decoration:none;background:var(--acc);color:var(--on)}
+.bar .w{background:#1fa855;color:#fff}.bar .cl{flex:0 0 56px;background:none;color:var(--ink);border:2px solid currentColor}.bar svg{flex:none;width:22px;height:22px;fill:currentColor}
+@media(max-width:760px){.bar{display:flex}.nav a{display:none}.list,.bk,.vis .g{grid-template-columns:minmax(0,1fr)}.todo ul{columns:1}.list li{font-size:19px}}
+@media(min-width:761px){body{padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:root{color-scheme:light;--bg:#fff9ec;--ink:#3f1d17;--card:#fff;--line:#e9b7a6;--mut:#7d5247;--acc:#c62f2b;--on:#fff;--hd:Chonburi,Georgia,serif;--bd:Lora,Georgia,serif;--r:14px;--alt:#ffd25e;--altink:#3f1d17;--gh:linear-gradient(90deg,#c62f2b80 50%,transparent 50%),linear-gradient(#c62f2b80 50%,transparent 50%)}
+.cc{background:#8fc7c3;overflow:hidden}.cc svg{width:100%;height:clamp(360px,54svh,600px)}
+.cc .tx{background-color:#fff;background-image:var(--gh);background-size:44px 44px;padding:0 16px 40px}.cc .lb2{background:#fff9ec;max-width:820px;margin:auto;text-align:center;padding:28px 20px 34px;border-radius:0 0 28px 28px;border:4px solid #c62f2b;border-top:0}
+.cc h1{font:400 clamp(38px,6.400vw,78px)/1.05 var(--hd)}.cc p{font-size:21px;font-style:italic;margin:10px 0 18px}
+.list{grid-template-columns:minmax(0,1fr)}.list b{font-size:clamp(23px,3.300vw,36px)}.sec h2{font-size:clamp(32px,5vw,50px);line-height:1.12}
+.st{animation:st 5s linear infinite;opacity:0}.st:nth-child(2){animation-delay:1.700s}.st:nth-child(3){animation-delay:3.300s}@keyframes st{0%{transform:translateY(20px);opacity:0}40%{opacity:.85}100%{transform:translateY(-40px);opacity:0}}
+@media(max-width:760px){.cc svg{height:47svh;min-height:330px}.cc .tx{background-size:32px 32px}}
+</style></head><body class="k-table">
+<div class="prop" data-en="Website proposal, not official yet">Návrh webu, zatím neoficiální</div>
+<nav class="nav"><b> </b><a href="#lista" data-en="Menu">Nabídka</a><a href="#marcar" data-en="Book">Rezervovat</a><a href="#onde" data-en="Find us">Kde nás najdete</a><button id="lang" type="button">EN</button></nav>
+<main>
+<header class="cc"><svg viewBox="-300 0 1800 680" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Kouřící smaltovaný hrnec na kostkovaném ubrusu"><defs><pattern id="gq" width="88" height="88" patternUnits="userSpaceOnUse"><rect width="88" height="88" fill="#fff"/><path d="M0 0H44V88H0Z" fill="#c62f2b" opacity=".5"/><path d="M0 0H88V44H0Z" fill="#c62f2b" opacity=".5"/></pattern><pattern id="gt" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#8fc7c3"/><rect x="4" y="4" width="92" height="92" rx="6" fill="#a4d5d0"/></pattern></defs>
+<rect x="-300" width="1800" height="680" fill="url(#gt)"/><path d="M-300 118H1500V136H-300Z" fill="#8a4b2d"/>
+<path d="M24 58H96Q96 118 60 118T24 58Z" fill="#c62f2b"/><path d="M94 68q24 0 14 22t-24 10" stroke="#c62f2b" stroke-width="7" fill="none"/><path d="M156 118V66H224V118ZM164 66V54H216V66" fill="#ffd25e"/><path d="M170 78h40v24h-40z" fill="#fff9ec"/><path d="M944 58H1016Q1016 118 980 118T944 58Z" fill="#f7efe0"/><path d="M1014 68q24 0 14 22t-24 10" stroke="#f7efe0" stroke-width="7" fill="none"/><path d="M1076 118V66H1144V118ZM1084 66V54H1136V66" fill="#2f6d8c"/><path d="M1090 78h40v24h-40z" fill="#fff9ec"/><path d="M-156 58H-84Q-84 118 -120 118T-156 58Z" fill="#2f6d8c"/><path d="M-86 68q24 0 14 22t-24 10" stroke="#2f6d8c" stroke-width="7" fill="none"/><path d="M1266 118V66H1334V118ZM1274 66V54H1326V66" fill="#c62f2b"/><path d="M1280 78h40v24h-40z" fill="#fff9ec"/>
+<g stroke="#5d2f1c" stroke-width="7"><path d="M290 136V160M880 136V160"/></g><path d="M282 160H298V300H282Z" fill="#b57a45"/><ellipse cx="290" cy="322" rx="28" ry="38" fill="#b57a45"/><path d="M872 160H888V270H872Z" fill="#5a6d78"/><path d="M836 270H924Q924 340 880 340T836 270Z" fill="#7c919d"/>
+<g stroke="#fff" stroke-width="15" fill="none" stroke-linecap="round"><path class="st" d="M520 230q-34-40 0-78t0-72"/><path class="st" d="M600 220q-34-40 0-78t0-72"/><path class="st" d="M680 230q-34-40 0-78t0-72"/></g>
+<path d="M-300 560H1500V680H-300Z" fill="url(#gq)"/><path d="M-300 560H1500V568H-300Z" fill="#c62f2b"/>
+<ellipse cx="600" cy="612" rx="270" ry="26" fill="#5b1512" opacity=".35"/><path d="M380 300H820V540Q816 612 740 616H460Q384 612 380 540Z" fill="#c62f2b"/><path d="M720 300H820V540Q816 612 740 616H650Q730 590 720 480Z" fill="#96201f"/><path d="M416 350V520" stroke="#f0776a" stroke-width="18" stroke-linecap="round"/><path d="M380 350H330Q306 352 306 384T336 418H380M820 350H870Q894 352 894 384T864 418H820" stroke="#3f1d17" stroke-width="20" fill="none"/>
+<ellipse cx="600" cy="300" rx="232" ry="42" fill="#fff9ec"/><ellipse cx="600" cy="302" rx="206" ry="32" fill="#7a2a1a"/><g fill="#a8462b"><ellipse cx="520" cy="300" rx="46" ry="15"/><ellipse cx="624" cy="312" rx="52" ry="15"/><ellipse cx="702" cy="298" rx="40" ry="13"/></g><g fill="#f3dfb4"><ellipse cx="572" cy="290" rx="13" ry="7"/><ellipse cx="660" cy="290" rx="13" ry="7"/><ellipse cx="490" cy="314" rx="12" ry="6"/><ellipse cx="744" cy="308" rx="12" ry="6"/></g><path d="M680 296L800 130" stroke="#b57a45" stroke-width="17" stroke-linecap="round"/>
+<g transform="translate(600 450) scale(2.6)"><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(0)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(72)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(144)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(216)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(288)"/><circle r="10" fill="#ffc83d"/></g><g transform="translate(500 490) scale(1.3)"><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(0)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(72)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(144)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(216)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(288)"/><circle r="10" fill="#ffc83d"/></g><g transform="translate(700 490) scale(1.3)"><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(0)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(72)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(144)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(216)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(288)"/><circle r="10" fill="#ffc83d"/></g>
+<path d="M154 600V480H246V600Z" fill="#f7efe0"/><path d="M154 500H246" stroke="#2f6d8c" stroke-width="9"/><g stroke="#3e7a3a" stroke-width="6" fill="none"><path d="M190 480Q180 420 150 390M200 480Q204 410 200 360M210 480Q226 430 256 400"/></g><g transform="translate(148 384) scale(1.2)"><ellipse cy="-20" rx="12" ry="17" fill="#c62f2b" transform="rotate(0)"/><ellipse cy="-20" rx="12" ry="17" fill="#c62f2b" transform="rotate(72)"/><ellipse cy="-20" rx="12" ry="17" fill="#c62f2b" transform="rotate(144)"/><ellipse cy="-20" rx="12" ry="17" fill="#c62f2b" transform="rotate(216)"/><ellipse cy="-20" rx="12" ry="17" fill="#c62f2b" transform="rotate(288)"/><circle r="10" fill="#ffc83d"/></g><g transform="translate(200 352) scale(1.4)"><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(0)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(72)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(144)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(216)"/><ellipse cy="-20" rx="12" ry="17" fill="#fff9ec" transform="rotate(288)"/><circle r="10" fill="#ffc83d"/></g><g transform="translate(260 394) scale(1.2)"><ellipse cy="-20" rx="12" ry="17" fill="#7a4fa0" transform="rotate(0)"/><ellipse cy="-20" rx="12" ry="17" fill="#7a4fa0" transform="rotate(72)"/><ellipse cy="-20" rx="12" ry="17" fill="#7a4fa0" transform="rotate(144)"/><ellipse cy="-20" rx="12" ry="17" fill="#7a4fa0" transform="rotate(216)"/><ellipse cy="-20" rx="12" ry="17" fill="#7a4fa0" transform="rotate(288)"/><circle r="10" fill="#ffc83d"/></g>
+<path d="M960 606Q956 520 1050 516T1140 606Z" fill="#c98543"/><path d="M1000 540l24 48M1040 530l22 56M1082 534l16 50" stroke="#f6dcae" stroke-width="10" stroke-linecap="round"/></svg>
+<div class="tx"><div class="lb2"><h1>Hoàng Bistro</h1><p data-en="A pot on the stove every day, 11am to 10pm. Lukášova 7, Žižkov.">Hrnec na plotně každý den od 11 do 22 hodin. Lukášova 7, Žižkov.</p><a class="btn" href="#marcar" data-en="Book a table">Rezervovat stůl</a></div></div></header>
+<section class="sec lst" id="lista"><div class="in"><h2 data-en="From our pot">Z našeho hrnce</h2><p class="sub" data-en="Sample list. The owner confirms what is offered and adds the prices.">Ukázkový seznam. Majitel potvrdí nabídku a doplní ceny.</p>
+<ul class="list "><li><div><b data-en="Phở">Phở</b><small data-en="Noodle soup">Polévka s nudlemi</small></div><span class="pr" data-en="price">cena</span></li><li><div><b data-en="Bún">Bún</b><small data-en="Rice noodles">Rýžové nudle</small></div><span class="pr" data-en="price">cena</span></li><li><div><b data-en="Rolls">Závitky</b></div><span class="pr" data-en="price">cena</span></li></ul></div></section>
+<section class="sec book" id="marcar"><div class="in"><h2 data-en="Book a table">Rezervujte si stůl</h2><p class="sub" data-en="Your request goes by WhatsApp. The owner replies to confirm.">Zpráva odejde přes WhatsApp. Majitel odpoví a potvrdí.</p>
+<div class="bk"><form id="f" novalidate><fieldset><legend data-en="How many people?">Kolik vás bude?</legend><div class="chips wrap" id="n"></div></fieldset><fieldset><legend data-en="Day">Den</legend><div class="chips" id="day"></div></fieldset><fieldset><legend data-en="Time">Čas</legend><div class="chips" id="hour"></div></fieldset><label class="lb" for="name" data-en="Your name">Vaše jméno</label><input class="fld" id="name" autocomplete="name" maxlength="60"><button class="btn" id="go" data-en="Send by WhatsApp">Poslat přes WhatsApp</button><p id="err" role="status"></p></form>
+<div><div class="ph" id="phone" lang="cs"><time id="tm"></time><div class="d" id="td"></div><div class="nt"><i><span>WhatsApp</span><span>teď</span></i><b id="nm"></b><span id="nb"></span></div><div class="wa" id="wm"></div><a class="wb" id="wb" target="_blank" rel="noopener">Otevřít ve WhatsAppu</a></div>
+<p class="cap" data-en="Example of the owner’s phone. In this proposal WhatsApp opens with no recipient, so nothing reaches the owner.">Ukázka telefonu majitele. V tomto návrhu se WhatsApp otevře bez příjemce, takže majiteli nic nepřijde.</p></div></div></div></section>
+<section class="sec vis" id="onde"><div class="in g"><div><h2 data-en="Find us">Kde nás najdete</h2><p class="adr">Lukášova 514/7,<br>130 00 Praha 3-Žižkov</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Ho%C3%A0ng%20Bistro%2C%20Luk%C3%A1%C5%A1ova%20514%2F7%2C%20130%2000%20Praha%203-%C5%BDi%C5%BEkov" target="_blank" rel="noopener" data-en="Open the map">Otevřít mapu</a><a class="btn call" href="#onde" data-en="Call">Zavolat</a><p id="cn2" role="status"></p><p><span data-en="Phone">Telefon</span>: 606 462 620</p><p data-en="4.9 out of 5 on Google, from 87 reviews (26 Dec 2026)">4,9 z 5 na Googlu, 87 hodnocení (26. 12. 2026)</p></div>
+<div><h2 data-en="Opening hours">Otevírací doba</h2><p class="open"></p><table class="hr"><tbody id="hrs"></tbody></table></div></div></section>
+<section class="todo"><div class="in"><h2 data-en="What is still needed">Co ještě chybí</h2><ul><li data-en="Prices and the final list">Ceny a konečná nabídka</li><li data-en="Confirm the opening hours, taken from public pages">Potvrdit otevírací dobu, převzatou z veřejných stránek</li><li data-en="WhatsApp number that receives the requests">Číslo WhatsAppu, na které mají zprávy chodit</li><li data-en="Three or four photos of the place">Tři nebo čtyři fotografie podniku</li></ul></div></section>
+</main>
+<footer><div class="in"><span>Hoàng Bistro, Lukášova 514/7, Praha</span></div></footer>
+<div class="bar"><a class="w wq" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.200-1.400A10 10 0 1 0 12 2zm5.300 14c-.200.700-1.300 1.300-1.900 1.300-.500.100-1.100.100-3.200-.800-2.700-1.200-4.400-3.900-4.600-4.100-.100-.200-1-1.400-1-2.600s.700-1.900.900-2.100c.200-.300.500-.300.700-.300h.500c.200 0 .400 0 .600.500l.800 2c.100.200.100.300 0 .500l-.500.700c-.200.200-.300.300-.100.600.100.300.700 1.100 1.500 1.800 1 .900 1.900 1.200 2.100 1.300.300.100.400.100.600-.100l.800-1c.200-.300.400-.200.600-.100l1.900.900c.300.100.500.200.500.300.100.200.100.700-.200 1.200z"/></svg>WhatsApp</a><a class="cl call" href="#onde" aria-label="Zavolat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.600 2.500 9.500 3l1.300 4.400-2 1.900a14 14 0 0 0 5.900 5.900l1.900-2 4.400 1.300.500 2.900c.100 2-1.400 3.600-3.400 3.600C9.600 21 3 14.400 3 5.900c0-2 1.600-3.500 3.600-3.400z"/></svg></a><a href="#marcar" data-en="Book">Rezervovat</a></div>
+<script>
+const C={"live":false,"whatsapp":"","kind":"table","hours":[[[660,1320]],[[660,1320]],[[660,1320]],[[660,1320]],[[660,1320]],[[660,1320]],[[660,1320]]],"svc":[["Phở","Phở"],["Bún","Bún"],["Závitky","Rolls"]]};
+{ // Booking, opening hours and language. C comes from the page: see CONFIG at the top of the script.
+const $=i=>document.getElementById(i),X=(t,a={},...k)=>{const e=document.createElement(t);for(const p in a)p in e?e[p]=a[p]:e.setAttribute(p,a[p]);e.append(...k);return e};
+const DAY=[['neděle','Sunday'],['pondělí','Monday'],['úterý','Tuesday'],['středa','Wednesday'],['čtvrtek','Thursday'],['pátek','Friday'],['sobota','Saturday']];
+const cap=s=>s[0].toUpperCase()+s.slice(1),hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+let S={en:false,svc:0,day:0,hour:null,n:2,nights:2,name:'',sent:false};
+const T=(p,e)=>S.en?e:p;
+// "now" in Prague, wherever the visitor is
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));
+const now=new Date(p.year,p.month-1,p.day),mins=p.hour*60+p.minute;
+const H=C.hours||[0,1,2,3,4,5,6].map(()=>C.kind=='table'?[[690,900],[1020,1320]]:[[600,1080]]);
+const days=[];for(let i=1;days.length<12&&i<40;i++){const d=new Date(p.year,p.month-1,p.day+i);if(C.kind=='stay'||H[d.getDay()].length)days.push(d)}
+const dm=d=>d.getDate()+'. '+(d.getMonth()+1)+'.',dn=(d,l)=>DAY[d.getDay()][l].split('-')[0];
+const slots=()=>H[days[S.day].getDay()].flatMap(([a,b])=>{const o=[];for(let m=a;m<=b-(C.kind=='table'?60:30);m+=30)o.push(hm(m));return o});
+const chips=(id,arr,key)=>{const box=$(id);if(!box)return;const x=box.scrollLeft;box.replaceChildren(...arr.map(([v,t,s])=>{const b=X('button',{type:'button'},t);if(s)b.append(X('small',{},s));b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{S[key]=v;if(key=='day')S.hour=null;S.sent=false;draw()};return b}));box.scrollLeft=x};
+// The owner always receives Czech, also when the customer reads the site in English.
+const msg=()=>{const d=days[S.day],D=`${dn(d,0)}, ${dm(d)}`,h=S.hour||'__:__',w=S.name.trim();
+let m=C.kind=='cut'?`Dobrý den, prosím o termín: ${C.svc[S.svc][0].toLowerCase()}, ${D} v ${h}.`:C.kind=='table'?`Dobrý den, prosím o rezervaci stolu: ${S.n} ${S.n==1?'osoba':S.n<5?'osoby':'osob'}, ${D} v ${h}.`:`Dobrý den, prosím o objednávku s sebou: ${C.svc[S.svc][0].toLowerCase()}. Vyzvednutí: ${D} v ${h}.`;
+return m+(w?`\nJméno: ${w}`:'')+(S.en?'\n(Zákazník mluví anglicky)':'')};
+const wa=t=>'https://wa.me/'+(C.live?C.whatsapp:'')+'?text='+encodeURIComponent(t);
+const base=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
+function draw(){
+document.documentElement.lang=S.en?'en':'cs';base.forEach(([e,a,b])=>e.innerHTML=S.en?b:a);
+$('lang').textContent=S.en?'CZ':'EN';$('lang').setAttribute('aria-label',S.en?'Přepnout do češtiny':'Switch to English');
+chips('svc',C.svc.map((s,i)=>[i,s[S.en?1:0]]),'svc');
+chips('n',[1,2,3,4,5,6,7,8].map(i=>[i,String(i)]),'n');chips('nights',[1,2,3,4,5,6,7].map(i=>[i,String(i)]),'nights');
+chips('day',days.map((d,i)=>[i,cap(dn(d,S.en?1:0)),dm(d)]),'day');
+chips('hour',slots().map(h=>[h,h]),'hour');
+$('hrs').replaceChildren(...(C.hours?[1,2,3,4,5,6,0].map(i=>X('tr',{className:i==now.getDay()?'now':''},X('td',{},cap(DAY[i][S.en?1:0])),X('td',{},H[i].length?H[i].map(r=>hm(r[0])+'–'+hm(r[1])).join(', '):T('Zavřeno','Closed')))):[X('tr',{},X('td',{},T('Otevírací dobu doplní majitel','Opening hours to be added by the owner')))]));
+const r=C.hours&&H[now.getDay()].find(r=>mins<r[1]),st=!C.hours?'':r?(mins>=r[0]?T(`Podle otevírací doby je teď otevřeno do ${hm(r[1])}`,`By these hours, open now until ${hm(r[1])}`):T(`Dnes otevíráme v ${hm(r[0])}`,`Opens today at ${hm(r[0])}`)):T('Teď je zavřeno. Napsat můžete i tak.','Closed now. You can still send a request.');
+document.querySelectorAll('.open').forEach(e=>e.textContent=st);
+$('tm').textContent=hm(mins);$('td').textContent=`${DAY[now.getDay()][0]}, ${dm(now)}`;
+$('nb').textContent=msg().split('\n')[0];$('nm').textContent=S.name.trim()||'Zákazník';
+$('wm').textContent=msg();$('wb').href=wa(msg());
+$('phone').classList.toggle('new',S.sent);document.querySelectorAll('.wq').forEach(a=>a.href=wa(C.kind=='cut'?'Dobrý den, prosím o termín.':C.kind=='pick'?'Dobrý den, prosím o objednávku s sebou.':'Dobrý den, prosím o rezervaci stolu.'));
+}
+// In a proposal the call buttons must not ring the real shop.
+if(!C.live)document.querySelectorAll('.call').forEach(a=>a.addEventListener('click',()=>{$('cn2').textContent=T('Ukázka: na oficiálním webu toto tlačítko rovnou vytočí číslo podniku.','Demo: on the official site this button calls the owner straight away.')}));
+$('lang').onclick=()=>{S.en=!S.en;$('err').textContent='';draw()};
+$('name').oninput=e=>{S.name=e.target.value;S.sent=false;$('nm').textContent=S.name.trim()||'Zákazník';$('wm').textContent=msg();$('wb').href=wa(msg())};
+$('f').onsubmit=e=>{e.preventDefault();
+if($('hour')&&!S.hour){$('err').textContent=T('Vyberte čas.','Please choose a time.');$('hour').scrollIntoView({block:'center'});return}
+if(!S.name.trim()){$('err').textContent=T('Napište své jméno.','Please write your name.');$('name').focus();return}
+S.sent=true;draw();
+if(C.live)location.href=wa(msg()); // the customer presses send there, and WhatsApp notifies the owner
+$('err').textContent=C.live?T('Otevírá se WhatsApp. Zpráva odejde, až stisknete odeslat.','Opening WhatsApp. The request goes when you press send.'):T('Ukázka: nic se neodeslalo. Podívejte se na telefon majitele.','Demo: nothing was sent. See the owner’s phone.');
+$('phone').scrollIntoView({block:'center'})};
+const start=d=>{if(d&&'svc'in d){S={...S,...d};$('name').value=S.name}draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start();
+}
+
+</script></body></html>
