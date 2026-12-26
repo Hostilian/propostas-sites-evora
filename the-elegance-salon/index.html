@@ -135,7 +135,7 @@ const chips=(id,arr,key)=>{const box=$(id);if(!box)return;const x=box.scrollLeft
 const msg=()=>{const d=days[S.day],D=`${dn(d,0)}, ${dm(d)}`,h=S.hour||'__:__',w=S.name.trim();
 let m=C.kind=='cut'?`Olá! Queria marcar ${C.svc[S.svc][0].toLowerCase()} para ${D}, às ${h}.`:C.kind=='table'?`Olá! Queria reservar mesa para ${S.n} ${S.n==1?'pessoa':'pessoas'}, ${D}, às ${h}.`:C.kind=='stay'?`Olá! Têm disponibilidade a partir de ${D}, ${S.nights} ${S.nights==1?'noite':'noites'}, para ${S.n} ${S.n==1?'pessoa':'pessoas'}?`:`Olá! Queria reservar para levantar na loja: ${C.svc[S.svc][0].toLowerCase()}. Passo ${D}, às ${h}.`;
 return m+(w?`\nNome: ${w}`:'')+(S.en?'\n(O cliente fala inglês)':'')};
-const brief=()=>{const d=days[S.day],D=`${dn(d,0)} ${dm(d)}`,h=S.hour||'__:__';return C.kind=='cut'?`${C.svc[S.svc][0]}, ${D} às ${h}`:C.kind=='table'?`Mesa para ${S.n}, ${D} às ${h}`:C.kind=='stay'?`${S.n} pessoas, ${S.nights} noites desde ${D}`:`${C.svc[S.svc][0]}, ${D} às ${h}`};
+const brief=()=>{const d=days[S.day],D=`${dn(d,0)} ${dm(d)}`,h=S.hour||'__:__';return C.kind=='cut'?`${C.svc[S.svc][0]}, ${D} às ${h}`:C.kind=='table'?`Mesa para ${S.n}, ${D} às ${h}`:C.kind=='stay'?`${S.n} ${S.n==1?'pessoa':'pessoas'}, ${S.nights} ${S.nights==1?'noite':'noites'} desde ${D}`:`${C.svc[S.svc][0]}, ${D} às ${h}`};
 const wa=t=>'https://wa.me/'+(C.live?C.whatsapp:'')+'?text='+encodeURIComponent(t);
 const base=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
 function draw(){
@@ -161,8 +161,8 @@ $('f').onsubmit=e=>{e.preventDefault();
 if($('hour')&&!S.hour){$('err').textContent=T('Escolha uma hora.','Please choose a time.');$('hour').scrollIntoView({block:'center'});return}
 if(!S.name.trim()){$('err').textContent=T('Escreva o seu nome.','Please write your name.');$('name').focus();return}
 S.sent=true;draw();
-if(C.live){ // phone alert without personal data (the topic is readable by others), then WhatsApp with the details
-if(C.ntfy)fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:C.ntfy,title:$('nm').textContent,message:brief()})}).catch(console.error);
+if(C.live){ // phone alert without personal data (the topic is readable by others), then WhatsApp with the details. Priority 4 makes Android deliver it at once.
+if(C.ntfy)fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:C.ntfy,title:$('nm').textContent,message:brief()+'\nVeja o WhatsApp. Se não chegar mensagem, o cliente não a enviou.',priority:4})}).catch(console.error);
 location.href=wa(msg())}
 $('err').textContent=C.live?T('A abrir o WhatsApp. O pedido só segue quando carregar em enviar.','Opening WhatsApp. The request goes when you press send.'):T('Demonstração: nada foi enviado. Veja o telemóvel da casa.','Demo: nothing was sent. See the owner’s phone.');
 $('phone').scrollIntoView({block:'center'})};
