@@ -135,7 +135,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1),hm=m=>String(m/60|0).padStart(2,'0')+
 let S={en:false,svc:0,day:0,hour:null,n:2,nights:2,name:'',sent:false};
 const T=(p,e)=>S.en?e:p;
 // "now" in Évora, wherever the visitor is
-const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz||'Europe/Lisbon',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));
 const now=new Date(p.year,p.month-1,p.day),mins=p.hour*60+p.minute;
 const H=C.hours||[0,1,2,3,4,5,6].map(()=>C.kind=='table'?[[750,900],[1170,1320]]:[[600,1080]]);
 const days=[];for(let i=1;days.length<12&&i<40;i++){const d=new Date(p.year,p.month-1,p.day+i);if(C.kind=='stay'||H[d.getDay()].length)days.push(d)}
@@ -144,7 +144,7 @@ const slots=()=>H[days[S.day].getDay()].flatMap(([a,b])=>{const o=[];for(let m=a
 const chips=(id,arr,key)=>{const box=$(id);if(!box)return;const x=box.scrollLeft;box.replaceChildren(...arr.map(([v,t,s])=>{const b=X('button',{type:'button'},t);if(s)b.append(X('small',{},s));b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{S[key]=v;if(key=='day')S.hour=null;S.sent=false;draw()};return b}));box.scrollLeft=x};
 // The owner always receives Portuguese, also when the customer reads the site in English.
 const msg=()=>{const d=days[S.day],D=`${dn(d,0)}, ${dm(d)}`,h=S.hour||'__:__',w=S.name.trim();
-let m=C.kind=='cut'?`Olá! Queria marcar ${C.svc[S.svc][0].toLowerCase()} para ${D}, às ${h}.`:C.kind=='table'?`Olá! Queria reservar mesa para ${S.n} ${S.n==1?'pessoa':'pessoas'}, ${D}, às ${h}.`:C.kind=='stay'?`Olá! Têm disponibilidade a partir de ${D}, ${S.nights} ${S.nights==1?'noite':'noites'}, para ${S.n} ${S.n==1?'pessoa':'pessoas'}?`:`Olá! Queria reservar para levantar na loja: ${C.svc[S.svc][0].toLowerCase()}. Passo ${D}, às ${h}.`;
+let m=C.kind=='cut'?`Olá! Queria marcar ${C.svc[S.svc][0].toLowerCase()} para ${D}, às ${h}.`:C.kind=='table'?`Olá! Queria reservar mesa para ${S.n} ${S.n==1?'pessoa':'pessoas'}, ${D}, às ${h}.`:C.kind=='stay'?`Olá! Têm disponibilidade a partir de ${D}, ${S.nights} ${S.nights==1?'noite':'noites'}, para ${S.n} ${S.n==1?'pessoa':'pessoas'}?`:C.kind=='tour'?`Olá! Queria reservar a excursão “${C.svc[S.svc][0]}” para ${S.n} ${S.n==1?'pessoa':'pessoas'}, ${D}.`:`Olá! Queria reservar para levantar na loja: ${C.svc[S.svc][0].toLowerCase()}. Passo ${D}, às ${h}.`;
 return m+(w?`\nNome: ${w}`:'')+(S.en?'\n(O cliente fala inglês)':'')};
 const wa=t=>'https://wa.me/'+(C.live?C.whatsapp:'')+'?text='+encodeURIComponent(t);
 const base=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
