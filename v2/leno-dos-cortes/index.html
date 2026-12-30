@@ -132,7 +132,7 @@ const C={"live":false,"whatsapp":"","kind":"cut","hours":[[],[[540,1200]],[[540,
 const $=i=>document.getElementById(i),X=(t,a={},...k)=>{const e=document.createElement(t);for(const p in a)p in e?e[p]=a[p]:e.setAttribute(p,a[p]);e.append(...k);return e};
 const DAY=[['domingo','Sunday'],['segunda-feira','Monday'],['terça-feira','Tuesday'],['quarta-feira','Wednesday'],['quinta-feira','Thursday'],['sexta-feira','Friday'],['sábado','Saturday']];
 const cap=s=>s[0].toUpperCase()+s.slice(1),hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-let S={en:false,svc:0,day:0,hour:null,n:2,nights:2,name:'',sent:false};
+let S={en:!!C.en,svc:0,day:0,hour:null,n:2,nights:2,name:'',sent:false};
 const T=(p,e)=>S.en?e:p;
 // "now" in Évora, wherever the visitor is
 const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz||'Europe/Lisbon',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));
@@ -142,15 +142,18 @@ const days=[];for(let i=1;days.length<12&&i<40;i++){const d=new Date(p.year,p.mo
 const dm=d=>d.getDate()+'/'+(d.getMonth()+1),dn=(d,l)=>DAY[d.getDay()][l].split('-')[0];
 const slots=()=>H[days[S.day].getDay()].flatMap(([a,b])=>{const o=[];for(let m=a;m<=b-(C.kind=='table'?60:30);m+=30)o.push(hm(m));return o});
 const chips=(id,arr,key)=>{const box=$(id);if(!box)return;const x=box.scrollLeft;box.replaceChildren(...arr.map(([v,t,s])=>{const b=X('button',{type:'button'},t);if(s)b.append(X('small',{},s));b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{S[key]=v;if(key=='day')S.hour=null;S.sent=false;draw()};return b}));box.scrollLeft=x};
-// The owner always receives Portuguese, also when the customer reads the site in English.
-const msg=()=>{const d=days[S.day],D=`${dn(d,0)}, ${dm(d)}`,h=S.hour||'__:__',w=S.name.trim();
+// The owner always receives their own language (Portuguese unless the page is English-first), whatever the customer reads.
+const msg=()=>{const d=days[S.day],h=S.hour||'__:__',w=S.name.trim();
+if(C.en){const D=`${dn(d,1)} ${dm(d)}`,n=S.n+' '+(S.n==1?'person':'people');
+return (C.kind=='cut'?`Hello! I'd like to book ${C.svc[S.svc][1]} on ${D} at ${h}.`:C.kind=='table'?`Hello! I'd like to book a table for ${n} on ${D} at ${h}.`:C.kind=='stay'?`Hello! Do you have a room from ${D}, ${S.nights} ${S.nights==1?'night':'nights'}, for ${n}?`:C.kind=='tour'?`Hello! I'd like to book the “${C.svc[S.svc][1]}” tour for ${n} on ${D}.`:`Hello! I'd like to reserve ${C.svc[S.svc][1]} to collect on ${D} at ${h}.`)+(w?`\nName: ${w}`:'')}
+const D=`${dn(d,0)}, ${dm(d)}`;
 let m=C.kind=='cut'?`Olá! Queria marcar ${C.svc[S.svc][0].toLowerCase()} para ${D}, às ${h}.`:C.kind=='table'?`Olá! Queria reservar mesa para ${S.n} ${S.n==1?'pessoa':'pessoas'}, ${D}, às ${h}.`:C.kind=='stay'?`Olá! Têm disponibilidade a partir de ${D}, ${S.nights} ${S.nights==1?'noite':'noites'}, para ${S.n} ${S.n==1?'pessoa':'pessoas'}?`:C.kind=='tour'?`Olá! Queria reservar a excursão “${C.svc[S.svc][0]}” para ${S.n} ${S.n==1?'pessoa':'pessoas'}, ${D}.`:`Olá! Queria reservar para levantar na loja: ${C.svc[S.svc][0].toLowerCase()}. Passo ${D}, às ${h}.`;
 return m+(w?`\nNome: ${w}`:'')+(S.en?'\n(O cliente fala inglês)':'')};
 const wa=t=>'https://wa.me/'+(C.live?C.whatsapp:'')+'?text='+encodeURIComponent(t);
 const base=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
 function draw(){
 document.documentElement.lang=S.en?'en':'pt-PT';base.forEach(([e,a,b])=>e.innerHTML=S.en?b:a);
-$('lang').textContent=S.en?'PT':'EN';$('lang').setAttribute('aria-label',S.en?'Mudar para português':'Switch to English');
+if($('lang')){$('lang').textContent=S.en?'PT':'EN';$('lang').setAttribute('aria-label',S.en?'Mudar para português':'Switch to English')}
 chips('svc',C.svc.map((s,i)=>[i,s[S.en?1:0]]),'svc');
 chips('n',[1,2,3,4,5,6,7,8].map(i=>[i,String(i)]),'n');chips('nights',[1,2,3,4,5,6,7].map(i=>[i,String(i)]),'nights');
 chips('day',days.map((d,i)=>[i,cap(dn(d,S.en?1:0)),dm(d)]),'day');
@@ -158,15 +161,15 @@ chips('hour',slots().map(h=>[h,h]),'hour');
 $('hrs').replaceChildren(...(C.hours?[1,2,3,4,5,6,0].map(i=>X('tr',{className:i==now.getDay()?'now':''},X('td',{},cap(DAY[i][S.en?1:0])),X('td',{},H[i].length?H[i].map(r=>hm(r[0])+'–'+hm(r[1])).join(', '):T('Fechado','Closed')))):[X('tr',{},X('td',{},T('Horário a indicar pela casa','Opening hours to be added by the owner')))]));
 const r=C.hours&&H[now.getDay()].find(r=>mins<r[1]),st=!C.hours?'':r?(mins>=r[0]?T(`Pelo horário, aberto agora até às ${hm(r[1])}`,`By these hours, open now until ${hm(r[1])}`):T(`Hoje abre às ${hm(r[0])}`,`Opens today at ${hm(r[0])}`)):T('Fechado agora. Pode pedir por mensagem.','Closed now. You can still send a request.');
 document.querySelectorAll('.open').forEach(e=>e.textContent=st);
-$('tm').textContent=hm(mins);$('td').textContent=`${DAY[now.getDay()][0]}, ${dm(now)}`;
-$('nb').textContent=msg().split('\n')[0];$('nm').textContent=S.name.trim()||'Cliente';
+$('tm').textContent=hm(mins);$('td').textContent=`${DAY[now.getDay()][C.en?1:0]}, ${dm(now)}`;
+$('nb').textContent=msg().split('\n')[0];$('nm').textContent=S.name.trim()||(C.en?'Customer':'Cliente');
 $('wm').textContent=msg();$('wb').href=wa(msg());
-$('phone').classList.toggle('new',S.sent);document.querySelectorAll('.wq').forEach(a=>a.href=wa(C.kind=='cut'?'Olá! Queria fazer uma marcação.':C.kind=='ask'?'Olá! Tenho uma pergunta sobre a loja.':'Olá! Queria fazer uma reserva.'));
+$('phone').classList.toggle('new',S.sent);document.querySelectorAll('.wq').forEach(a=>a.href=wa(C.en?(C.kind=='ask'?'Hello! I have a question about the shop.':"Hello! I'd like to make a booking."):C.kind=='cut'?'Olá! Queria fazer uma marcação.':C.kind=='ask'?'Olá! Tenho uma pergunta sobre a loja.':'Olá! Queria fazer uma reserva.'));
 }
 // In a proposal the call buttons must not ring the real shop.
 if(!C.live)document.querySelectorAll('.call').forEach(a=>a.addEventListener('click',()=>{$('cn2').textContent=T('Demonstração: no site oficial, este botão liga logo para a casa.','Demo: on the official site this button calls the owner straight away.')}));
-$('lang').onclick=()=>{S.en=!S.en;$('err').textContent='';draw()};
-$('name').oninput=e=>{S.name=e.target.value;S.sent=false;$('nm').textContent=S.name.trim()||'Cliente';$('wm').textContent=msg();$('wb').href=wa(msg())};
+if($('lang'))$('lang').onclick=()=>{S.en=!S.en;$('err').textContent='';draw()};
+$('name').oninput=e=>{S.name=e.target.value;S.sent=false;$('nm').textContent=S.name.trim()||(C.en?'Customer':'Cliente');$('wm').textContent=msg();$('wb').href=wa(msg())};
 $('f').onsubmit=e=>{e.preventDefault();
 if($('hour')&&!S.hour){$('err').textContent=T('Escolha uma hora.','Please choose a time.');$('hour').scrollIntoView({block:'center'});return}
 if(!S.name.trim()){$('err').textContent=T('Escreva o seu nome.','Please write your name.');$('name').focus();return}
